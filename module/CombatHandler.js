@@ -13,29 +13,20 @@ export class CombatHandler {
 
     static hooks() {
 
-        Hooks.on("midi-qol.preAttackRoll", async (workflow) => {
-            // Check if this is a self-targeting action that deals damage
-            const shouldPrompt = await CombatHandler.checkSelfTargeting(workflow);
-            if (shouldPrompt) {
-                let dialogContent = `<p><strong>${workflow.actor.name}</strong> is attacking themselves with ${workflow.item.name}</p>`;
-                dialogContent += "<p>Are you sure you want to proceed?</p>";
+        Hooks.on("dnd5e.preUseActivity", async (activity, usageConfig, dialogConfig, messageConfig) => {
+            // Check if this is a self-targeting attack
+            const selfTarget = await CombatHandler.checkSelfTargeting(usageConfig.workflow);
+            if (["mwak", "rwak"].includes(activity.actionType) && selfTarget) {
+                ui.notifications.warn("You are attacking yourself. Try again!");
+                usageConfig.workflow.aborted = true;
+                return false;
+            }
 
-                const confirmed = await foundry.applications.api.DialogV2.confirm({
-                    window: {
-                        title: 'Attacking Yourself Again',
-                    },
-                    content: dialogContent,
-                    rejectClose: false,
-                    modal: true
-                });
-
-                if (!confirmed) {
-                    console.info('Action cancelled - you stopped hitting yourself!');
-
-                    // Abort the workflow completely
-                    workflow.aborted = true;
-                    return false;
-                }
+            // Check for a weapon attack with no target
+            if (["mwak", "rwak"].includes(activity.actionType) && (!usageConfig.workflow.targets || usageConfig.workflow.targets.size === 0 )) {
+                ui.notifications.warn("You are attacking without a target. Try again!");
+                usageConfig.workflow.aborted = true;
+                return false;
             }
 
             return true;

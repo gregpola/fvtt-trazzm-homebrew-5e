@@ -45,6 +45,24 @@ export class SummonHelper {
             return true;
         });
 
+        Hooks.on("dnd5e.postSummon", async(activity, profile, tokens, options) => {
+            logger.info("dnd5e.postSummon");
+
+            // check for in combat
+            const isCombat = game.combat && game.combat.started;
+            if (isCombat) {
+                // add summons to combat
+                // roll initiative for summons
+                const TokenDocument = getDocumentClass("Token");
+                const combatants = await TokenDocument.createCombatants(tokens);
+                const combat = combatants[0].parent;
+                await combat.rollInitiative(
+                    combatants.map(c => c.id),
+                    { messageMode: "private" },
+                );
+            }
+        });
+
         Hooks.on("dnd5e.transformActorV2", async(actor, target, data, options) => {
             // check if wild shape
             if (options.parent?.item?.identifier === 'wild-shape') {

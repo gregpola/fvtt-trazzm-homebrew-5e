@@ -275,7 +275,7 @@
   ],
   "compatibility": {
     "minimum": "14",
-    "verified": "14.370",
+    "verified": "14.371",
     "maximum": "14.999"
   },
   "relationships": {
@@ -297,6 +297,16 @@
       },
       {
         "id": "regionba",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "monks-tokenbar",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "portal-lib",
         "type": "module",
         "compatibility": {}
       },
@@ -335,22 +345,12 @@
         "compatibility": {}
       },
       {
-        "id": "JB2A_DnD5e",
-        "type": "module",
-        "compatibility": {}
-      },
-      {
         "id": "item-piles",
         "type": "module",
         "compatibility": {}
       },
       {
         "id": "itempilesdnd5e",
-        "type": "module",
-        "compatibility": {}
-      },
-      {
-        "id": "portal-lib",
         "type": "module",
         "compatibility": {}
       },
@@ -375,6 +375,46 @@
         "compatibility": {}
       },
       {
+        "id": "combat-tracker-dock",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "easy-regions",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "polyglot",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "simplecover5e",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "stealthy",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "tokenlightcondition",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "tokenwarp",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
+        "id": "visual-active-effects",
+        "type": "module",
+        "compatibility": {}
+      },
+      {
         "id": "vision-5e",
         "type": "module",
         "compatibility": {}
@@ -385,9 +425,9 @@
         "id": "dnd5e",
         "type": "system",
         "compatibility": {
-          "minimum": "5.0.0",
+          "minimum": "6.0.0",
           "maximum": "6.1.99",
-          "verified": "5.3.3"
+          "verified": "6.1.2"
         }
       }
     ]

@@ -1,5 +1,5 @@
 const optionName = "Wand of Magic Missiles";
-const version = "12.4.0";
+const version = "14.6.0";
 const damageType = "force";
 
 try {
@@ -9,7 +9,7 @@ try {
         // check for need to select targets
         if (workflow.targets.size === 1) {
             let target = workflow.targets.first();
-            await launchMissiles(target, missileCount);
+            await launchMissilesActivity(target, missileCount, macroItem);
         }
         else {
             // ask how many missiles per target
@@ -64,7 +64,7 @@ try {
 
             if (targetData) {
                 for (let td of targetData) {
-                    await launchMissiles(td.target, td.count, macroItem);
+                    await launchMissilesActivity(td.target, td.count, macroItem);
                 }
             }
         }
@@ -74,19 +74,15 @@ try {
     console.error(`${optionName}: ${version}`, err);
 }
 
-async function launchMissiles(targetToken, missileCount, sourceItem){
-    for (let i = 0; i < missileCount; i++) {
-        const damageRoll = await new CONFIG.Dice.DamageRoll('1d4+1', {}, {type: damageType}).evaluate();
-        await anime(token, targetToken);
-        await new MidiQOL.DamageOnlyWorkflow(actor, token, null, null, [targetToken], damageRoll, {flavor: optionName, itemCardId: args[0].itemCardId, itemData: sourceItem?.toObject()});
+async function launchMissilesActivity(targetToken, missileCount, sourceItem) {
+    const activity = sourceItem.system.activities.find(a => a.identifier === 'single-missile');
+    if (activity) {
+        let targetUuids = [targetToken.document.uuid];
+        for (let i = 0; i < missileCount; i++) {
+            await MidiQOL.completeActivityUse(activity, { midiOptions: { targetUuids } });
+        }
     }
-}
-
-async function anime(token, target) {
-    new Sequence()
-        .effect()
-        .file("jb2a.magic_missile.purple")
-        .atLocation(token)
-        .stretchTo(target)
-        .play()
+    else {
+        ui.notifications.error(`${optionName}: ${version} - missing Single Missile activity`);
+    }
 }

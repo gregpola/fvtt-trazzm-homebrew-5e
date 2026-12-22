@@ -49,7 +49,7 @@ async function hasImmunity(targetActor, sourceActor) {
     var hasImmuneEffect = false;
     var allImmuneEffects = targetActor.effects?.filter(ef => ef.name === immunityEffect);
     for (let eff of allImmuneEffects) {
-        var effectActor = await HomebrewEffects.getEffectSourceActor(targetActor, eff);
+        var effectActor = await HomebrewEffects.getEffectSourceActor(effect);
         if (effectActor === sourceActor) {
             hasImmuneEffect = true;
             break;

@@ -1,13 +1,21 @@
+
+Drakkenheim characters for v6
+Heat Metal automation
+
+Diviner
+Open Hand monk
 Paladin and Wizard subclasses
 Path of the World Tree, Path of the Zealot
 Oath of the Noble Genies
+Other Genasi variants
+Dark Ones Blessing
+Ranger - Relentless Hunter, Foe Slayer?
+Abjurer - Spell Breaker
+Great Old One - Create Thrall
 
 
-Spells:
-
-
-Add break free, extinguish, etc... item and grant when applying appropriate effects
 Test D&D Store Generator
+Add break free, extinguish, etc... item and grant when applying appropriate effects
 Gnoll Vampire
 Thaumaturge -- any spell list?
 
@@ -29,8 +37,6 @@ Refactor homebrew code to consolidate and eliminate dead code
 Artificer features: Spell-Storing Item
 Find Steed - Life Bond feature
 Arcane Mark spell
-Command spell
-Add to combat and roll initiative for summons
 
 ========================================================================================================================
 LONG TERM
@@ -40,11 +46,8 @@ Fork Combat Carousel
 Prompt for corruption
 options for initiative bonuses in module hook -- need support from the carousel
 Critical effects table
-Intercept feat ???
+Interception feat ???
 
 ========================================================================================================================
 MIGRATION
 ========================================================================================================================
-
-V14 Modules out of date
-- Lib Color Settings

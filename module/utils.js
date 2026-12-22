@@ -74,6 +74,91 @@ export async function toggleStatusEffect(data) {
     await actor?.toggleStatusEffect(data.statusId, {active: data.enabled});
 }
 
+export async function updateDocument(document, updates, options) {
+    const ok = hasPermission(document, game.user.id);
+    if (ok) {
+        return await document.update(updates, options);
+    } else {
+        const uuid = await query('update', gmUser(), {uuid: document.uuid, updates, options});
+        return await fromUuid(uuid);
+    }}
+
+export function hasPermission(document, userId) {
+    const user = game.users.get(userId);
+    if (!user) return false;
+
+    const doc = document.documentName === 'Activity' ? document.item : document;
+    return (doc.actor ?? doc).testUserPermission(user, 'OWNER');
+}
+
+async function query(name, user, queryData, timeout = 10000) {
+    if (!user) return;
+    return await user.query('cat.' + name, queryData, {timeout});
+}
+
+function gmID() {
+    let gmID = game.users.activeGM?.id;
+    const preferredGMId = MidiQOL.configSettings()?.preferredGM ?? '';
+    if (preferredGMId !== '') {
+        const preferredGM = game.users.get(preferredGMId);
+        if (preferredGM?.active) gmID = preferredGM.id;
+    }
+
+    if (!gmID) Logging.addMacroWarning('cat', 'utils', 'T5E.Error.RequiresGM', {notify: true});
+    return gmID;
+}
+
+/**
+ * Whether this client is the GM that queries go to, as chosen by {@link gmID}. * @returns {boolean}
+ * @example
+ * if (!queryUtils.isTheGM()) return;
+ */
+function isTheGM() {
+    return gmID() === game.user.id;
+}
+
+/**
+ * Get the user document of the GM that queries go to, as chosen by {@link gmID}.
+ * @returns {foundry.documents.User|undefined}  Undefined when no GM is connected.
+ * @example
+ * await queryUtils.query('createFolder', queryUtils.gmUser(), {folderData});
+ */
+function gmUser() {
+    return game.users.get(gmID());
+}
+
+export async function addHeavilyObscuredToRegion(region, radius, color, animationType) {
+    const newBehaviorData = {
+        name: 'Heavily Obscured',
+        type: 'midi-qol.regionLight',
+        system: {
+            bright: radius,
+            dim: 0,
+            fill: true,
+            color: color,
+            alpha: 0.5,
+            luminosity: 0.5,
+            negative: true,
+            priority: 0,
+            walls: true,
+            animationType: animationType,
+            animationSpeed: 5,
+            animationIntensity: 5
+        }
+    };
+
+    const regionOperation = {
+        action: "create",
+        documentName: "RegionBehavior",
+        data: [
+            newBehaviorData
+        ]
+    };
+
+    const operations = canvas.scene.regions.map(r => ({...regionOperation, parent: region}));
+    await foundry.documents.modifyBatch(operations);
+}
+
 /**
  * A dialog to show options at the start of a combatants turn.
  *

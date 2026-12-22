@@ -26,74 +26,16 @@ class HomebrewMacros {
      * @param destination the token destination, if included it doesn't prompt for a location
      * @returns {Promise<void>}
      */
-    static async teleportToken(token, maxRange = 30, destination = undefined) {
+    static async teleportToken(token, maxRange = 30) {
         // sanity checks
         if (token && maxRange) {
-            const tokenWidth = token.w ? token.w : token.width;
-            const portalScale = tokenWidth / canvas.grid.size * 0.7;
-
-            if (destination) {
-                new Sequence()
-                    .effect()
-                    .file("jb2a.misty_step.01.blue")
-                    .atLocation(token)
-                    .scale(portalScale)
-                    .fadeOut(200)
-                    .wait(500)
-                    .thenDo(() => {
-                        canvas.pan(destination)
-                    })
-                    .animation()
-                    .on(token)
-                    .teleportTo(destination, {relativeToCenter: true})
-                    .fadeIn(200)
-                    .effect()
-                    .file("jb2a.misty_step.02.blue")
-                    .atLocation({x: destination.x, y: destination.y})
-                    .scale(portalScale)
-                    .anchor(0.5, 0.5)
-                    .play();
-
-                return destination;
-
-            } else {
-                let texture = token.document ? token.document.texture.src : token.texture.src;
-                let position = await new Portal()
-                    .color("#ff0000")
-                    .texture(texture)
-                    .origin(token)
-                    .range(maxRange)
-                    .pick();
-
-                if (position) {
-                    await new Sequence()
-                        .effect()
-                        .file("jb2a.misty_step.01.blue")
-                        .atLocation(token)
-                        .scale(portalScale)
-                        .fadeOut(200)
-                        .wait(500)
-                        .thenDo(() => {
-                            canvas.pan(position)
-                        })
-                        .animation()
-                        .on(token)
-                        .teleportTo(position, {relativeToCenter: true})
-                        .waitUntilFinished(-200)
-                        .fadeIn(200)
-                        .effect()
-                        .file("jb2a.misty_step.02.blue")
-                        .atLocation({x: position.x, y: position.y})
-                        .scale(portalScale)
-                        .anchor(0.5, 0.5)
-                        .play();
-
-                    return position;
-                } else {
-                    ui.notifications.error('Invalid teleport location');
-                    return false;
-                }
-            }
+            let texture = token.document ? token.document.texture.src : token.texture.src;
+            await new Portal()
+                .color("#ff0000")
+                .texture(texture)
+                .origin(token)
+                .range(maxRange)
+                .teleport();
         }
     }
 
@@ -200,6 +142,67 @@ class HomebrewMacros {
         distance = Math.min(distance, tokenDistance - 5);
         let ray = new foundry.canvas.geometry.Ray(pullerToken.center, targetToken.center);
         await HomebrewMacros.moveTokenAlongRay(targetToken, ray, -distance);
+    }
+
+    /**
+     * Give push distance options
+     *
+     * @param selfToken
+     * @param targetToken
+     * @param maxDistance
+     * @param optionName
+     * @returns {Promise<void>}
+     */
+    static async pushTargetAway(selfToken, targetToken, maxDistance, optionName) {
+        let longestDistance = (maxDistance / 5) * 5;
+
+        // ask how far to push
+        let optionsContent = '';
+        let firstOption = true;
+
+        while (longestDistance > 0) {
+            if (firstOption) {
+                optionsContent += `<tr><td><label><input type="radio" name="choice" value="${longestDistance}" checked>   ${longestDistance} feet</label></td></tr>`;
+                firstOption = false;
+            }
+            else {
+                optionsContent += `<tr><td><label><input type="radio" name="choice" value="${longestDistance}">   ${longestDistance} feet</label></td></tr>`;
+            }
+
+            longestDistance -= 5;
+        }
+
+        const content = `
+			        <div class="form-group">
+                        <table style="width:100%">
+                            <thead>
+                                <tr><th>How far do you want to push ${targetToken.name}?</th></tr>
+                            </thead>
+                            <tbody>${optionsContent}</tbody>
+                        </table>
+                    </div>`;
+
+        let distancePushed = await foundry.applications.api.DialogV2.prompt({
+            content: content,
+            rejectClose: false,
+            ok: {
+                label: "Push Target",
+                callback: (event, button, dialog) => {
+                    return button.form.elements.choice.value;
+                }
+            },
+            window: {
+                title: `${optionName}`,
+            },
+            position: {
+                width: 400
+            }
+        });
+
+        if (distancePushed) {
+            var squares = Number(distancePushed) / 5;
+            await HomebrewMacros.pushTarget(selfToken, targetToken, squares);
+        }
     }
 
     /**
@@ -317,13 +320,6 @@ class HomebrewMacros {
             .moveTowards(targetToken, {ease: "easeInOutBack"})
             .duration(1500)
             .closestSquare()
-            .effect()
-            .file("jb2a.gust_of_wind.veryfast")
-            .atLocation(startPosition)
-            .stretchTo(targetToken, {
-                attachTo: true
-            })
-            .belowTokens()
             .play()
     }
 

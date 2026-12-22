@@ -4,7 +4,7 @@
 	a failed save, the creature takes 3d10 Slashing damage. A creature makes this save only once per turn.
 */
 const optionName = "Conjure Animals";
-const version = "14.5.0";
+const version = "14.6.0";
 const _flagName = "conjure-animals-use-flag";
 
 try {
@@ -13,7 +13,24 @@ try {
             const applyActivity = await macroItem.system.activities.find(a => a.identifier === 'save');
             if (applyActivity) {
                 const targetUuids = [token.document.uuid];
-                await MidiQOL.completeActivityUse(applyActivity, {midiOptions: {targetUuids}});
+
+                const options = {
+                    midiOptions: {
+                        targetUuids: targetUuids,
+                        noOnUseMacro: true,
+                        configureDialog: false,
+                        showFullCard: false,
+                        ignoreUserTargets: true,
+                        checkGMStatus: true,
+                        autoRollAttack: true,
+                        autoRollDamage: "always",
+                        fastForwardAttack: true,
+                        fastForwardDamage: true,
+                        workflowData: true
+                    }
+                };
+
+                await MidiQOL.completeActivityUse(applyActivity.uuid, options, {}, {});
                 await HomebrewHelpers.setTurnCheck(actor, _flagName);
             }
         }

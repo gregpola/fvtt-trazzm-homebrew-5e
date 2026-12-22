@@ -15,17 +15,24 @@ class HomebrewEffects {
         });
     }
 
-    static async getEffectSourceActor(actor, effect) {
+    static async getEffectSourceActor(effect) {
         if (effect.origin) {
             const effectOrigin = await fromUuid(effect.origin);
             if (effectOrigin) {
-                let parent = effectOrigin.parent;
-                while (parent && !(parent instanceof Actor)) {
-                    parent = parent.parent;
-                }
+                if (effectOrigin.parent) {
+                    let sourceItemUuid = effectOrigin.parent.flags.dnd5e.item;
+                    if (sourceItemUuid) {
+                        let sourceItem = await fromUuid(sourceItemUuid);
+                        let parent = sourceItem.parent;
 
-                if (parent) {
-                    return parent;
+                        while (parent && !(parent instanceof Actor)) {
+                            parent = parent.parent;
+                        }
+
+                        if (parent) {
+                            return parent;
+                        }
+                    }
                 }
             }
         }
@@ -46,18 +53,9 @@ class HomebrewEffects {
 
         if (matchingEffects.length > 0) {
             for (let effect of matchingEffects) {
-                if (effect.origin) {
-                    const effectOrigin = await fromUuid(effect.origin);
-                    if (effectOrigin) {
-                        let parent = effectOrigin.parent;
-                        while (parent && parent !== sourceActor) {
-                            parent = parent.parent;
-                        }
-
-                        if (parent) {
-                            return effect;
-                        }
-                    }
+                var effectSourceActor = await this.getEffectSourceActor(effect);
+                if (effectSourceActor === sourceActor) {
+                    return effect;
                 }
             }
         }

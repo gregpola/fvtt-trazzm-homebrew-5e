@@ -178,80 +178,31 @@ export class WeaponMastery {
 
                 case 'push':
                     if (workflow.macroPass === 'postDamageRoll' && macroItem && targetToken && HomebrewHelpers.isLargeOrSmaller(targetToken)) {
-                        const proceed = await foundry.applications.api.DialogV2.confirm({
-                            window: {
-                                title: 'Weapon Mastery: Push',
-                            },
-                            content: `Do you want to push ${targetToken.name} 10 feet away?`,
-                            rejectClose: false,
-                            modal: true
-                        });
-
-                        if (proceed) {
-                            await HomebrewMacros.pushTarget(workflow.token, targetToken, 2);
-                        }
+                        await HomebrewMacros.pushTargetAway(workflow.token, targetToken, 10, 'Weapon Mastery: Push');
                     }
                     break;
 
                 case 'sap':
                     if (workflow.macroPass === 'postAttackRoll' && targetToken) {
-                        const sapEffect = {
-                            name: "Sap",
-                            transfer: false,
-                            img: "icons/skills/melee/strike-club-red.webp",
-                            origin: macroItem.uuid,
-                            type: "base",
-                            changes: [
-                                {
-                                    key: "flags.midi-qol.disadvantage.attack.all",
-                                    mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                                    value: true,
-                                    priority: 20
-                                }
-                            ],
-                            disabled: false,
-                            flags: {
-                                dae: {
-                                    showIcon: true,
-                                    stackable: 'noneName',
-                                    specialDuration: [
-                                        'turnStartSource', '1Attack'
-                                    ]
-                                }
-                            }
-                        };
-                        await MidiQOL.createEffects({ actorUuid: targetToken.actor.uuid, effects: [sapEffect] });                    }
+                        let sapEffect = macroItem.effects.getName("Sapped");
+                        if (sapEffect) {
+                            await MidiQOL.socket().executeAsGM("createEffects", {
+                                actorUuid: targetToken.actor.uuid,
+                                effects: [sapEffect]
+                            });
+                        }
+                    }
                     break;
 
                 case 'slow':
                     if (workflow.macroPass === 'postAttackRoll' && targetToken) {
-                        const slowEffect = {
-                            name: "Slow",
-                            transfer: false,
-                            img: "icons/environment/wilderness/terrain-rocky-ground.webp",
-                            origin: macroItem.uuid,
-                            type: "base",
-                            changes: [
-                                {
-                                    key: "system.attributes.movement.all",
-                                    mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                                    value: "-10",
-                                    priority: 20
-                                }
-                            ],
-                            disabled: false,
-                            flags: {
-                                dae: {
-                                    showIcon: true,
-                                    stackable: 'noneNameOnly',
-                                    specialDuration: [
-                                        'turnStartSource'
-                                    ]
-                                }
-                            }
-                        };
-
-                        await MidiQOL.createEffects({ actorUuid: targetToken.actor.uuid, effects: [slowEffect] });
+                        let slowEffect = macroItem.effects.getName("Slowed");
+                        if (slowEffect) {
+                            await MidiQOL.socket().executeAsGM("createEffects", {
+                                actorUuid: targetToken.actor.uuid,
+                                effects: [slowEffect]
+                            });
+                        }
                     }
                     break;
 
@@ -283,39 +234,17 @@ export class WeaponMastery {
                     break;
 
                 case 'vex':
-                    if (workflow.macroPass === 'postActiveEffects' && targetToken) {
-                        const vexEffect = {
-                            name: "Vex",
-                            transfer: false,
-                            img: "icons/skills/targeting/crosshair-arrowhead-blue.webp",
-                            origin: macroItem.uuid,
-                            type: "base",
-                            changes: [
-                                {
-                                    key: "flags.midi-qol.advantage.attack.all",
-                                    mode: CONST.ACTIVE_EFFECT_MODES.CUSTOM,
-                                    value: `targetId === "${targetToken.id}"`,
-                                    priority: 20
-                                }
-                            ],
-                            disabled: false,
-                            flags: {
-                                dae: {
-                                    showIcon: true,
-                                    stackable: 'noneNameOnly',
-                                    specialDuration: [
-                                        'turnEndSource',
-                                        '1Attack',
-                                        'endCombat'
-                                    ]
-                                }
-                            }
-                        };
-                        await MidiQOL.createEffects({ actorUuid: workflow.actor.uuid, effects: [vexEffect] });
+                    if (workflow.macroPass === 'postAttackRoll' && targetToken) {
+                        let vexEffect = macroItem.effects.getName("Vexed");
+                        if (vexEffect) {
+                            await MidiQOL.socket().executeAsGM("createEffects", {
+                                actorUuid: targetToken.actor.uuid,
+                                effects: [vexEffect]
+                            });
+                        }
                     }
                     break;
             }
-
         }
         else {
             console.info('Trazzm-homebrew WeaponMastery - no mastery found');

@@ -23,6 +23,8 @@ if (spec?.forcedMode && (typeof spec.forcedMode === "string")) {
 ========================================================================================================================
 OVERTIME values
 ========================================================================================================================
+Tasha's Caustic Brew - good example for DND6.1
+turn=start, damageRoll=((@scaling)*2)d4, damageType=acid, label=Caustic Brew Acid
 
 label="Fire Rune - Shackled", turn=end, saveDC=@abilities.str.mod + 8 + @attributes.prof, saveAbility=str, saveCount=1-
 label="Fire Rune - Burning", turn=start, damageRoll=2d6, damageType=fire
@@ -54,6 +56,9 @@ token.actor.system.attributes.hp.value > 0
 ========================================================================================================================
 AC5E
 ========================================================================================================================
+
+key: flags.automated-conditions-5e.aura.save.advantage
+radius=5; ability.str && auraActor.summonerActor.uuid == actorUuid
 
 bonus=rollingActor.scale.winter-walker.polar-strikes-damage[cold]; weapon; oncePerTurn; optin;
 ['charmed', 'frightened', 'grappled', 'restrained'].some(s => riderStatuses[s]) && checkNearby(rollingActor.tokenId, 'same', 2, { count: 1 })
